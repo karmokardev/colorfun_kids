@@ -14,8 +14,10 @@ const coloringPalette = <PaletteColor>[
   PaletteColor(name: 'Yellow', color: Color(0xFFFDD835)),
   PaletteColor(name: 'Orange', color: Color(0xFFFB8C00)),
   PaletteColor(name: 'Purple', color: Color(0xFF8E24AA)),
+  PaletteColor(name: 'Pink', color: Color(0xFFFF6FAE)),
   PaletteColor(name: 'Black', color: Color(0xFF212121)),
   PaletteColor(name: 'Brown', color: Color(0xFF795548)),
+  PaletteColor(name: 'White', color: Color(0xFFFFFFFF)),
 ];
 
 class ColorPalette extends StatelessWidget {

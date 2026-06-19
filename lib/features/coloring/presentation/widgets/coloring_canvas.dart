@@ -24,14 +24,18 @@ class ColoringCanvas extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outlineVariant,
-          width: 2,
-        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFFFE7A3), width: 3),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x220D5C7A),
+            blurRadius: 18,
+            offset: Offset(0, 8),
+          ),
+        ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(21),
         child: RepaintBoundary(
           child: Stack(
             fit: StackFit.expand,

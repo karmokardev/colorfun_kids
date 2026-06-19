@@ -4,12 +4,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
-import '../../../core/navigation/fun_page_route.dart';
 import '../../../core/sound/sound_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../gallery/domain/coloring_image.dart';
 import '../../rewards/domain/reward_result.dart';
-import '../../rewards/presentation/reward_screen.dart';
 import '../data/artwork_save_service.dart';
 import '../domain/drawing_stroke.dart';
 import 'widgets/brush_size_selector.dart';
@@ -122,19 +120,12 @@ class _ColoringScreenState extends State<ColoringScreen> {
     try {
       final pngBytes = await _captureArtwork();
       final reward = await _saveService.savePngBytes(pngBytes);
-      SoundService.instance.play(SoundEffect.save);
+      SoundService.instance.play(SoundEffect.reward);
       if (!mounted) {
         return;
       }
 
       await _showSavedDialog(reward);
-      if (!mounted) {
-        return;
-      }
-
-      Navigator.of(
-        context,
-      ).push(FunPageRoute<void>(page: RewardScreen(reward: reward)));
     } catch (_) {
       if (!mounted) {
         return;
@@ -188,19 +179,21 @@ class _ColoringScreenState extends State<ColoringScreen> {
       builder: (context) {
         return AlertDialog(
           backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+          ),
           icon: const Icon(
-            Icons.check_circle_rounded,
-            color: AppTheme.grassGreen,
+            Icons.celebration_rounded,
+            color: AppTheme.candyPink,
             size: 72,
           ),
           title: Text(
-            'Artwork Saved!',
+            '🎉 Great Job!',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.headlineMedium,
           ),
           content: Text(
-            'Your picture is in the gallery. You earned ${reward.starsAwarded} stars!',
+            '+${reward.starsAwarded} Stars Earned\nYour picture is safely in My Gallery!',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyLarge,
           ),

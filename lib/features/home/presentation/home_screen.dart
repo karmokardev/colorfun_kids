@@ -4,11 +4,10 @@ import '../../../core/navigation/fun_page_route.dart';
 import '../../../core/sound/sound_service.dart';
 import '../../../core/storage/app_preferences.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/sky_background.dart';
 import '../../category/presentation/category_screen.dart';
-import '../../gallery/data/coloring_image_data_source.dart';
-import '../../gallery/domain/coloring_category.dart';
-import '../../gallery/presentation/gallery_screen.dart';
 import '../../my_gallery/presentation/my_gallery_screen.dart';
+import '../../rewards/presentation/reward_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -19,261 +18,79 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  static const _dataSource = ColoringImageDataSource();
   static const _preferences = AppPreferences();
-
-  late Future<int> _starsFuture;
+  late Future<int> _stars;
 
   @override
   void initState() {
     super.initState();
-    _starsFuture = _preferences.getStars();
+    _stars = _preferences.getStars();
   }
 
-  Future<void> _openPage(Widget page) async {
+  Future<void> _open(Widget page) async {
     SoundService.instance.play(SoundEffect.tap);
     await Navigator.of(context).push(FunPageRoute<void>(page: page));
-    if (!mounted) {
-      return;
-    }
-
-    setState(() {
-      _starsFuture = _preferences.getStars();
-    });
+    if (mounted) setState(() => _stars = _preferences.getStars());
   }
 
   @override
   Widget build(BuildContext context) {
-    final categories = _dataSource.getCategories();
-
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('ColorFun Kids'),
-        actions: [
-          IconButton(
-            tooltip: 'My Gallery',
-            onPressed: () => _openPage(const MyGalleryScreen()),
-            icon: const Icon(Icons.photo_library_rounded),
-          ),
-          IconButton(
-            tooltip: 'Settings',
-            onPressed: () => _openPage(const SettingsScreen()),
-            icon: const Icon(Icons.settings_rounded),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final width = constraints.maxWidth;
-            final columns = width >= 900
-                ? 4
-                : width >= 640
-                ? 3
-                : 2;
-
-            return CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
-                  sliver: SliverToBoxAdapter(
-                    child: _HeroPanel(
-                      width: width,
-                      starsFuture: _starsFuture,
-                      onStart: () => _openPage(const CategoryScreen()),
-                    ),
-                  ),
-                ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                  sliver: SliverToBoxAdapter(
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Categories',
-                            style: Theme.of(context).textTheme.headlineMedium,
-                          ),
-                        ),
-                        FilledButton.icon(
-                          onPressed: () {
-                            _openPage(const CategoryScreen());
-                          },
-                          icon: const Icon(Icons.grid_view_rounded, size: 26),
-                          label: const Text('All'),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppTheme.candyPink,
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size(104, 54),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                  sliver: SliverGrid.builder(
-                    itemCount: categories.length,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: columns,
-                      mainAxisSpacing: 16,
-                      crossAxisSpacing: 16,
-                      childAspectRatio: width < 420 ? 0.78 : 0.88,
-                    ),
-                    itemBuilder: (context, index) {
-                      return _CategoryPreviewCard(
-                        category: categories[index],
-                        onTap: () => _openPage(
-                          GalleryScreen(categoryId: categories[index].id),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _HeroPanel extends StatelessWidget {
-  const _HeroPanel({
-    required this.width,
-    required this.starsFuture,
-    required this.onStart,
-  });
-
-  final double width;
-  final Future<int> starsFuture;
-  final VoidCallback onStart;
-
-  @override
-  Widget build(BuildContext context) {
-    final compact = width < 560;
-
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(compact ? 18 : 24),
-      decoration: BoxDecoration(
-        color: AppTheme.bubbleBlue,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Flex(
-        direction: compact ? Axis.vertical : Axis.horizontal,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            flex: compact ? 0 : 1,
-            child: Column(
-              crossAxisAlignment: compact
-                  ? CrossAxisAlignment.center
-                  : CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Pick a picture',
-                  textAlign: compact ? TextAlign.center : TextAlign.start,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.headlineMedium?.copyWith(color: Colors.white),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Choose a category, then tap a JPG picture to color.',
-                  textAlign: compact ? TextAlign.center : TextAlign.start,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyLarge?.copyWith(color: Colors.white),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(width: compact ? 0 : 20, height: compact ? 16 : 0),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _StarPill(starsFuture: starsFuture),
-              const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: onStart,
-                icon: const Icon(Icons.palette_rounded, size: 28),
-                label: const Text('Start'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppTheme.sunnyYellow,
-                  foregroundColor: AppTheme.ink,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CategoryPreviewCard extends StatelessWidget {
-  const _CategoryPreviewCard({required this.category, required this.onTap});
-
-  final ColoringCategory category;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Open ${category.title}',
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: Ink.image(
-                  image: AssetImage(category.coverAssetPath),
-                  fit: BoxFit.cover,
-                  child: Align(
-                    alignment: Alignment.topRight,
-                    child: Container(
-                      margin: const EdgeInsets.all(10),
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: category.color,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(category.icon, color: Colors.white, size: 28),
-                    ),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-                child: Row(
+      appBar: AppBar(title: const Text('ColorFun Kids')),
+      body: SkyBackground(
+        child: SafeArea(
+          top: false,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final compact = constraints.maxHeight < 620;
+              return Padding(
+                padding: EdgeInsets.all(compact ? 16 : 24),
+                child: Column(
                   children: [
+                    _WelcomeCard(stars: _stars, compact: compact),
+                    SizedBox(height: compact ? 14 : 22),
                     Expanded(
-                      child: Text(
-                        category.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleLarge,
+                      child: GridView.count(
+                        physics: const NeverScrollableScrollPhysics(),
+                        crossAxisCount: 2,
+                        crossAxisSpacing: compact ? 12 : 18,
+                        mainAxisSpacing: compact ? 12 : 18,
+                        childAspectRatio: constraints.maxWidth > 700
+                            ? 1.7
+                            : 1.12,
+                        children: [
+                          _HomeAction(
+                            label: 'Start Coloring',
+                            icon: Icons.palette_rounded,
+                            color: AppTheme.candyPink,
+                            onTap: () => _open(const CategoryScreen()),
+                          ),
+                          _HomeAction(
+                            label: 'My Gallery',
+                            icon: Icons.photo_library_rounded,
+                            color: AppTheme.bubbleBlue,
+                            onTap: () => _open(const MyGalleryScreen()),
+                          ),
+                          _HomeAction(
+                            label: 'Rewards',
+                            icon: Icons.emoji_events_rounded,
+                            color: AppTheme.sunnyYellow,
+                            foreground: AppTheme.ink,
+                            onTap: () => _open(const RewardScreen.preview()),
+                          ),
+                          _HomeAction(
+                            label: 'Settings',
+                            icon: Icons.settings_rounded,
+                            color: AppTheme.grassGreen,
+                            onTap: () => _open(const SettingsScreen()),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      color: category.color,
-                      size: 34,
                     ),
                   ],
                 ),
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),
@@ -281,38 +98,159 @@ class _CategoryPreviewCard extends StatelessWidget {
   }
 }
 
-class _StarPill extends StatelessWidget {
-  const _StarPill({required this.starsFuture});
-
-  final Future<int> starsFuture;
+class _WelcomeCard extends StatelessWidget {
+  const _WelcomeCard({required this.stars, required this.compact});
+  final Future<int> stars;
+  final bool compact;
 
   @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<int>(
-      future: starsFuture,
-      builder: (context, snapshot) {
-        final stars = snapshot.data ?? 0;
-
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: EdgeInsets.all(compact ? 16 : 22),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: .92),
+      borderRadius: BorderRadius.circular(28),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x1A236B8E),
+          blurRadius: 18,
+          offset: Offset(0, 8),
+        ),
+      ],
+    ),
+    child: Row(
+      children: [
+        const Icon(
+          Icons.auto_awesome_rounded,
+          color: AppTheme.candyPink,
+          size: 42,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(
-                Icons.star_rounded,
-                color: AppTheme.sunnyYellow,
-                size: 30,
+              Text(
+                'Let’s make art!',
+                style: Theme.of(context).textTheme.titleLarge,
               ),
-              const SizedBox(width: 6),
-              Text('$stars', style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                'Pick a picture and color it your way.',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
             ],
           ),
-        );
+        ),
+        FutureBuilder<int>(
+          future: stars,
+          builder: (context, snapshot) => _Stars(value: snapshot.data ?? 0),
+        ),
+      ],
+    ),
+  );
+}
+
+class _Stars extends StatelessWidget {
+  const _Stars({required this.value});
+  final int value;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    decoration: BoxDecoration(
+      color: AppTheme.sunnyYellow,
+      borderRadius: BorderRadius.circular(18),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.star_rounded, size: 24, color: Colors.white),
+        const SizedBox(width: 3),
+        Text(
+          '$value',
+          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
+        ),
+      ],
+    ),
+  );
+}
+
+class _HomeAction extends StatefulWidget {
+  const _HomeAction({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+    this.foreground = Colors.white,
+  });
+  final String label;
+  final IconData icon;
+  final Color color;
+  final Color foreground;
+  final VoidCallback onTap;
+  @override
+  State<_HomeAction> createState() => _HomeActionState();
+}
+
+class _HomeActionState extends State<_HomeAction> {
+  bool _pressed = false;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: widget.label,
+    child: GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onTap();
       },
-    );
-  }
+      child: AnimatedScale(
+        scale: _pressed ? .96 : 1,
+        duration: const Duration(milliseconds: 110),
+        child: Container(
+          decoration: BoxDecoration(
+            color: widget.color,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x33236B8E),
+                blurRadius: 14,
+                offset: Offset(0, 7),
+              ),
+            ],
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final tiny = constraints.maxHeight < 125;
+              return Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    widget.icon,
+                    color: widget.foreground,
+                    size: tiny ? 40 : 54,
+                  ),
+                  SizedBox(height: tiny ? 4 : 10),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Text(
+                      widget.label,
+                      maxLines: tiny ? 1 : 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: widget.foreground,
+                        fontWeight: FontWeight.w900,
+                        fontSize: tiny ? 14 : 17,
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    ),
+  );
 }

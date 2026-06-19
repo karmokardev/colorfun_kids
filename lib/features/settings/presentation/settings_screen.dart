@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/sound/sound_service.dart';
@@ -42,8 +44,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
   }
 
-  Future<void> _resetStars() async {
+  Future<void> _resetProgress() async {
     await _preferences.resetStars();
+    final paths = await _preferences.getSavedArtworkPaths();
+    for (final path in paths) {
+      try {
+        final file = File(path);
+        if (await file.exists()) await file.delete();
+      } catch (_) {}
+    }
+    await _preferences.clearSavedArtworkPaths();
     SoundService.instance.play(SoundEffect.tap);
     if (!mounted) {
       return;
@@ -88,10 +98,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _SettingsTile(
                   color: AppTheme.candyPink,
                   icon: Icons.restart_alt_rounded,
-                  title: 'Reset stars',
-                  subtitle: 'Set total stars back to zero',
+                  title: 'Reset progress',
+                  subtitle: 'Clear stars and saved artwork',
                   trailing: FilledButton(
-                    onPressed: _resetStars,
+                    onPressed: _resetProgress,
                     style: FilledButton.styleFrom(
                       backgroundColor: AppTheme.sunnyYellow,
                       foregroundColor: AppTheme.ink,
@@ -99,6 +109,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     child: const Text('Reset'),
                   ),
+                ),
+                const SizedBox(height: 12),
+                const _SettingsTile(
+                  color: AppTheme.crayonPurple,
+                  icon: Icons.info_outline_rounded,
+                  title: 'App version',
+                  subtitle: 'ColorFun Kids 1.0.0',
+                  trailing: SizedBox.shrink(),
                 ),
               ],
             );

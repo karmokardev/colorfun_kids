@@ -147,7 +147,7 @@ void main() {
 
     await tester.tap(find.text('Undo'));
     await tester.pump();
-    expect(tester.widget<ColoringCanvas>(canvas).strokes, hasLength(13));
+    expect(tester.widget<ColoringCanvas>(canvas).strokes, hasLength(15));
 
     await tester.tap(find.text('Clear'));
     await tester.pump();
@@ -171,9 +171,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1600));
     await tester.pumpAndSettle();
 
-    expect(find.text('Pick a picture'), findsOneWidget);
+    expect(find.text('Let’s make art!'), findsOneWidget);
 
-    await tester.tap(find.text('Start'));
+    await tester.tap(find.text('Start Coloring'));
     await tester.pumpAndSettle();
 
     expect(find.text('Choose Fun'), findsOneWidget);

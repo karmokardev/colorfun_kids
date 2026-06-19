@@ -7,6 +7,13 @@ import '../domain/reward_result.dart';
 class RewardScreen extends StatefulWidget {
   const RewardScreen({super.key, required this.reward});
 
+  const RewardScreen.preview({super.key})
+    : reward = const RewardResult(
+        starsAwarded: 10,
+        totalStars: 0,
+        savedPath: '',
+      );
+
   final RewardResult reward;
 
   @override
@@ -30,41 +37,47 @@ class _RewardScreenState extends State<RewardScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                padding: const EdgeInsets.all(28),
-                decoration: BoxDecoration(
-                  color: AppTheme.sunnyYellow,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Column(
-                  children: [
-                    const Icon(
-                      Icons.emoji_events_rounded,
-                      color: AppTheme.ink,
-                      size: 110,
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  const _ConfettiBurst(),
+                  Container(
+                    padding: const EdgeInsets.all(28),
+                    decoration: BoxDecoration(
+                      color: AppTheme.sunnyYellow,
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    const SizedBox(height: 18),
-                    Text(
-                      'Amazing Art!',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.displaySmall,
+                    child: Column(
+                      children: [
+                        const Icon(
+                          Icons.emoji_events_rounded,
+                          color: AppTheme.ink,
+                          size: 110,
+                        ),
+                        const SizedBox(height: 18),
+                        Text(
+                          'Amazing Art!',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.displaySmall,
+                        ),
+                        const SizedBox(height: 14),
+                        _StarsRow(starsAwarded: widget.reward.starsAwarded),
+                        const SizedBox(height: 14),
+                        Text(
+                          '+${widget.reward.starsAwarded} stars',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.headlineMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Total: ${widget.reward.totalStars} stars',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 14),
-                    _StarsRow(starsAwarded: widget.reward.starsAwarded),
-                    const SizedBox(height: 14),
-                    Text(
-                      '+${widget.reward.starsAwarded} stars',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Total: ${widget.reward.totalStars} stars',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
               const SizedBox(height: 22),
               FilledButton.icon(
@@ -81,6 +94,41 @@ class _RewardScreenState extends State<RewardScreen> {
         ),
       ),
     );
+  }
+}
+
+class _ConfettiBurst extends StatelessWidget {
+  const _ConfettiBurst();
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: 1),
+    duration: const Duration(milliseconds: 800),
+    curve: Curves.easeOutBack,
+    builder: (context, value, _) => Stack(
+      children: List.generate(16, (index) {
+        final angle = index * .393;
+        final distance = 145 * value;
+        return Transform.translate(
+          offset: Offset(distance * _cos(angle), distance * _sin(angle)),
+          child: Transform.rotate(
+            angle: angle,
+            child: Icon(
+              Icons.star_rounded,
+              size: 18,
+              color: index.isEven ? AppTheme.candyPink : AppTheme.bubbleBlue,
+            ),
+          ),
+        );
+      }),
+    ),
+  );
+  double _cos(double value) => _trig(value, true);
+  double _sin(double value) => _trig(value, false);
+  double _trig(double value, bool cosine) {
+    // A lightweight deterministic spread; exact trigonometry is unnecessary
+    // for this decorative, short-lived celebration.
+    final phase = (value % 6.28) / 6.28;
+    return cosine ? (phase * 2 - 1) : ((phase * 4 % 2) - 1);
   }
 }
 
